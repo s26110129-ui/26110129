@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>脆皮捏捏雙人派對 - Crispy Squishy Party</title>
+    <!-- 引入 Google Fonts 圓體字型，增加可愛療癒感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS 用於快速響應式排版 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* =========================================
+           全域設定與馬卡龍療癒系視覺風格
+           ========================================= */
+        :root {
+            --bg-pink: #ffe6eb;
+            --bg-peach: #fff0e5;
+            --bg-mint: #e6f7f2;
+            --bg-lavender: #f0e6ff;
+            --primary-pink: #ff6b8b;
+            --primary-blue: #4facfe;
+            --text-dark: #4a3b47;
+            --card-bg: rgba(255, 255, 255, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, var(--bg-pink) 0%, var(--bg-peach) 35%, var(--bg-mint) 70%, var(--bg-lavender) 100%);
+            background-size: 300% 300%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 可愛果凍按鈕樣式 */
+        .kawaii-btn {
+            background: #ffffff;
+            border: 3px solid #ffd1dc;
+            border-radius: 9999px;
+            box-shadow: 0 6px 0 #ffb3c6, 0 10px 15px rgba(255, 107, 139, 0.2);
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .kawaii-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #ffb3c6, 0 12px 18px rgba(255, 107, 139, 0.25);
+        }
+
+        .kawaii-btn:active, .kawaii-btn.active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #ffb3c6, 0 4px 8px rgba(255, 107, 139, 0.2);
+            background: #ff6b8b;
+            color: white;
+            border-color: #ff476e;
+        }
+
+        .kawaii-btn-blue {
+            border-color: #bae1ff;
+            box-shadow: 0 6px 0 #8ecae6, 0 10px 15px rgba(79, 172, 254, 0.2);
+        }
+        .kawaii-btn-blue:hover {
+            box-shadow: 0 8px 0 #8ecae6, 0 12px 18px rgba(79, 172, 254, 0.25);
+        }
+        .kawaii-btn-blue:active, .kawaii-btn-blue.active {
+            box-shadow: 0 2px 0 #8ecae6;
+            background: #4facfe;
+            color: white;
+            border-color: #2b95f6;
+        }
+
+        /* =========================================
+           脆皮捏捏本體與果凍形變物理動畫
+           ========================================= */
+        .squishy-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        /* Q彈回彈動畫 */
+        @keyframes jellyBounce {
+            0% { transform: scale(1.28, 0.72); }
+            30% { transform: scale(0.82, 1.18); }
+            55% { transform: scale(1.12, 0.88); }
+            75% { transform: scale(0.95, 1.05); }
+            100% { transform: scale(1, 1); }
+        }
+
+        .squish-animate {
+            animation: jellyBounce 0.45s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+        }
+
+        /* 壓扁狀態 (按住不放時) */
+        .squish-holding {
+            transform: scale(1.25, 0.75) !important;
+            transition: transform 0.08s ease-out;
+        }
+
+        /* 畫面震動效果 (炸彈/芥末觸發) */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-8px, 6px) rotate(-1.5deg); }
+            40% { transform: translate(8px, -6px) rotate(1.5deg); }
+            60% { transform: translate(-6px, -4px) rotate(-1deg); }
+            80% { transform: translate(6px, 4px) rotate(1deg); }
+        }
+
+        .shake-effect {
+            animation: screenShake 0.4s ease-in-out;
+        }
+
+        /* 浮動文字特效 (+1, 卡滋!, 辣!) */
+        @keyframes floatUpFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(0.6);
+            }
+            40% {
+                opacity: 1;
+                transform: translate(-50%, -35px) scale(1.15);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -70px) scale(0.95);
+            }
+        }
+
+        .floating-text {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-shadow: 0 2px 0 #fff, 0 -2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff, 0 4px 8px rgba(0,0,0,0.15);
+            z-index: 9999;
+            animation: floatUpFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* 粒子畫布覆蓋全螢幕，不阻擋點擊 */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        /* 糖衣裂紋 SVG 疊加層 */
+        .crack-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .crack-overlay.visible {
+            opacity: 1;
+        }
+
+        /* 玻璃光澤卡片 */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(74, 59, 71, 0.08);
+        }
+
+        /* 鍵盤按鍵提示徽章 */
+        .key-cap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 6px;
+            background: #fff;
+            border: 2px solid #e2d5de;
+            border-bottom-width: 4px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #6b5867;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .key-cap.pressed {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+            background: #ffe6eb;
+            border-color: #ff6b8b;
+            color: #ff476e;
+        }
+
+        /* 連線狀態呼吸燈 */
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+        }
+        .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulseDot 1.4s ease-in-out infinite;
+        }
+
+        /* 複製成功 Toast 提示 */
+        #toast-msg {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #4a3b47;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10000;
+            pointer-events: none;
+        }
+        #toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-4">
+
+    <!-- 全螢幕糖衣碎片與星星粒子畫布 -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast-msg">📋 已複製連結！</div>
+
+    <!-- =========================================
+         頂部導覽與控制列
+         ========================================= -->
+    <header class="w-full max-w-6xl mx-auto glass-panel p-3 sm:px-6 sm:py-3.5 mb-3 flex flex-wrap items-center justify-between gap-2 z-10">
+        <!-- 遊戲標題 -->
+        <div class="flex items-center gap-2">
+            <span class="text-2xl sm:text-3xl filter drop-shadow-sm">🍓</span>
+            <div>
+                <h1 class="text-lg sm:text-2xl font-black tracking-wide bg-gradient-to-r from-pink-500 via-orange-400 to-purple-500 bg-clip-text text-transparent">
+                    脆皮捏捏雙人派對
+                </h1>
+                <p id="header-subtitle" class="text-[11px] sm:text-xs font-bold text-gray-500 hidden sm:block">免連線・複製連結就能跟朋友玩！</p>
+            </div>
+        </div>
+
+        <!-- 模式切換分頁 -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 order-3 sm:order-2 w-full sm:w-auto justify-center pt-1 sm:pt-0 border-t sm:border-t-0 border-pink-100">
+            <button id="tab-battle" onclick="switchMode('battle')" class="kawaii-btn active px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm flex items-center gap-1">
+                <span>⚡</span> 雙人對決
+            </button>
+            <button id="tab-roulette" onclick="switchMode('roulette')" class="kawaii-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm flex items-center gap-1">
+                <span>💣</span> 芥末輪盤
+            </button>
+            <button id="tab-asmr" onclick="switchMode('asmr')" class="kawaii-btn px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm flex items-center gap-1">
+                <span>🎧</span> 自由ASMR
+            </button>
+        </nav>
+
+        <!-- 音效、暱稱設定與重置按鈕 -->
+        <div class="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+            <button onclick="openShareDrawer()" class="kawaii-btn px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1 bg-amber-50 border-amber-200 text-amber-700" title="免連線複製連結分享">
+                <span>🔗</span>
+                <span>傳連結</span>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" class="kawaii-btn kawaii-btn-blue px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="開關音效">
+                <span id="sound-icon">🔊</span>
+                <span class="hidden md:inline" id="sound-text">音效開</span>
+            </button>
+            <button onclick="resetCurrentMode()" class="kawaii-btn px-2.5 py-1.5 text-xs sm:text-sm flex items-center gap-1" title="重新開始">
+                <span>🔄</span>
+                <span class="hidden md:inline">重來</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =========================================
+         挑戰狀態 / 傳遞回合 橫幅 (當從分享連結打開時自動顯示)
+         ========================================= -->
+    <div id="challenge-banner" class="hidden w-full max-w-6xl mx-auto mb-3 glass-panel p-2.5 sm:px-5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-amber-50 to-pink-50 border-2 border-amber-300">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span id="challenge-badge" class="px-2.5 py-0.5 rounded-full text-xs font-black text-white bg-amber-500">🏆 挑戰模式</span>
+            <span id="challenge-text" class="text-xs sm:text-sm font-black text-gray-800">你要挑戰 [小明] 的 42 分！</span>
+        </div>
+        <button onclick="clearChallengeMode()" class="kawaii-btn px-3 py-1 text-xs text-gray-600 border-gray-200">
+            回到單機模式
+        </button>
+    </div>
+
+    <!-- =========================================
+         免連線「複製連結分享」彈窗 (通用於三個模式)
+         ========================================= -->
+    <div id="share-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-pink-900/25 backdrop-blur-sm">
+        <div class="glass-panel bg-white/95 w-full max-w-md p-6 text-center shadow-2xl border-4 border-white relative">
+            <button onclick="closeShareDrawer()" class="absolute top-3 right-4 text-gray-400 hover:text-gray-700 font-black text-xl">✕</button>
+            <div class="text-4xl mb-2">🔗✨</div>
+            <h2 id="share-modal-title" class="text-xl font-black text-gray-800 mb-1">免連線・複製連結傳給朋友！</h2>
+            <p id="share-modal-desc" class="text-xs font-bold text-gray-500 mb-4">不用伺服器或資料庫，所有遊戲資料都直接包在網址裡！</p>
+
+            <!-- 玩家暱稱輸入 -->
+            <div class="flex items-center gap-2 mb-3">
+                <label class="text-xs font-black text-gray-600 whitespace-nowrap">我的暱稱：</label>
+                <input id="player-name-input" type="text" maxlength="10" placeholder="例如：小明" oninput="updatePlayerName(this.value)" class="flex-1 px-3 py-2 rounded-full border-2 border-pink-200 bg-pink-50/50 text-sm font-black text-pink-700 outline-none focus:border-pink-400" />
+            </div>
+
+            <!-- 產生的分享網址 -->
+            <div class="mb-4">
+                <input id="share-url-output" type="text" readonly onclick="this.select()" class="w-full px-3 py-2.5 rounded-2xl border-2 border-sky-200 bg-sky-50/60 text-xs font-bold text-sky-800 outline-none mb-2" value="" />
+                <div class="flex items-center gap-2">
+                    <button onclick="copyGeneratedShareLink()" class="flex-1 kawaii-btn py-2.5 text-sm bg-gradient-to-r from-pink-400 to-rose-400 text-white border-pink-200">
+                        📋 複製連結
+                    </button>
+                    <button onclick="nativeShareGeneratedLink()" class="kawaii-btn kawaii-btn-blue px-4 py-2.5 text-sm">
+                        📤 分享
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-[11px] font-bold text-gray-400">小提示：若在 CodePen 內預覽，請開啟 Debug Mode 或 Full Page 網址效果最佳。</p>
+        </div>
+    </div>
+
+    <!-- =========================================
+         主遊戲舞台區域
+         ========================================= -->
+    <main id="game-container" class="w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center">
+
+        <!-- =====================================
+             模式一：雙人同屏對決 (1P vs 2P)
+             ===================================== -->
+        <section id="mode-battle" class="w-full h-full flex flex-col gap-3">
+            <!-- 頂部計分板與倒數計時 -->
+            <div class="glass-panel p-3 sm:px-8 flex items-center justify-between">
+                <!-- 1P 分數 -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="bg-pink-500 text-white font-black px-3 py-1 rounded-2xl text-sm sm:text-lg shadow-sm">
+                        1P 粉紅隊
+                    </div>
+                    <div class="text-2xl sm:text-4xl font-black text-pink-600" id="p1-score">0</div>
+                </div>
+
+                <!-- 中央倒數計時器與開始控制 -->
+                <div class="flex flex-col items-center">
+                    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider">剩餘時間</div>
+                    <div id="battle-timer" class="text-3xl sm:text-5xl font-black text-amber-500 tabular-nums drop-shadow-sm">
+                        30.0
+                    </div>
+                </div>
+
+                <!-- 2P 分數 -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="text-2xl sm:text-4xl font-black text-sky-600" id="p2-score">0</div>
+                    <div class="bg-sky-500 text-white font-black px-3 py-1 rounded-2xl text-sm sm:text-lg shadow-sm">
+                        2P 藍天隊
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙人對戰互動區 (手機直向為上下分割，平板/電腦為左右分割) -->
+            <div class="relative grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 flex-1 min-h-[420px]">
+                
+                <!-- 開始前遮罩 / 結算遮罩 -->
+                <div id="battle-overlay" class="absolute inset-0 z-20 glass-panel flex flex-col items-center justify-center p-6 text-center bg-white/90">
+                    <div id="battle-overlay-icon" class="text-6xl mb-3 animate-bounce">🍓⚡🍩</div>
+                    <h2 id="battle-overlay-title" class="text-2xl sm:text-4xl font-black text-gray-800 mb-2">
+                        雙人脆皮手速大戰！
+                    </h2>
+                    <p id="battle-overlay-desc" class="text-sm sm:text-base font-bold text-gray-600 max-w-md mb-5 leading-relaxed">
+                        限時 30 秒，瘋狂捏爆眼前的脆皮甜點！<br>
+                        🌟 <span class="text-amber-500">黃金特大號</span> 連點 5 下爆出超高分！<br>
+                        🌶️ <span class="text-red-500">超辣魔鬼椒</span> 千萬別碰，會扣 5 分喔！
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="btn-start-battle" onclick="startBattle()" class="kawaii-btn text-base sm:text-xl px-7 py-3 bg-gradient-to-r from-pink-400 to-rose-400 text-white border-pink-200">
+                            🚀 開始 30 秒對決！
+                        </button>
+                        <button id="btn-share-battle" onclick="openBattleShareModal()" class="hidden kawaii-btn kawaii-btn-blue text-base sm:text-lg px-6 py-3">
+                            📋 複製挑戰連結傳給朋友
+                        </button>
+                    </div>
+                    <p id="battle-share-hint" class="hidden mt-3 text-xs font-bold text-pink-500"></p>
+                </div>
+
+                <!-- 玩家 1 區域 (左側 / 上方) -->
+                <div id="p1-zone" onpointerdown="handleBattleZoneTap(1, event)" class="glass-panel border-4 border-pink-300 bg-gradient-to-b from-pink-50/90 to-rose-100/80 p-4 flex flex-col items-center justify-between relative overflow-hidden cursor-pointer active:bg-pink-100/90 transition-colors">
+                    <div class="w-full flex justify-between items-center pointer-events-none">
+                        <span class="font-black text-pink-600 text-base sm:text-lg">🌸 1P 捏捏區</span>
+                        <div class="hidden sm:flex items-center gap-1 text-xs font-bold text-pink-500">
+                            鍵盤：<span class="key-cap" id="key-a">A</span> <span class="key-cap" id="key-s">S</span> <span class="key-cap" id="key-d">D</span>
+                        </div>
+                    </div>
+
+                    <!-- 1P 捏捏目標物容器 -->
+                    <div id="p1-target-container" class="my-auto flex flex-col items-center justify-center relative">
+                        <!-- 由 JS 動態生成脆皮捏捏 SVG -->
+                    </div>
+
+                    <div class="text-xs sm:text-sm font-bold text-pink-500/80 pointer-events-none">
+                        點擊螢幕或按 A / S / D 捏爆！
+                    </div>
+                </div>
+
+                <!-- 玩家 2 區域 (右側 / 下方) -->
+                <div id="p2-zone" onpointerdown="handleBattleZoneTap(2, event)" class="glass-panel border-4 border-sky-300 bg-gradient-to-b from-sky-50/90 to-cyan-100/80 p-4 flex flex-col items-center justify-between relative overflow-hidden cursor-pointer active:bg-sky-100/90 transition-colors">
+                    <div class="w-full flex justify-between items-center pointer-events-none">
+                        <span class="font-black text-sky-600 text-base sm:text-lg">💎 2P 捏捏區</span>
+                        <div class="hidden sm:flex items-center gap-1 text-xs font-bold text-sky-500">
+                            鍵盤：<span class="key-cap" id="key-j">J</span> <span class="key-cap" id="key-k">K</span> <span class="key-cap" id="key-l">L</span>
+                        </div>
+                    </div>
+
+                    <!-- 2P 捏捏目標物容器 -->
+                    <div id="p2-target-container" class="my-auto flex flex-col items-center justify-center relative">
+                        <!-- 由 JS 動態生成脆皮捏捏 SVG -->
+                    </div>
+
+                    <div class="text-xs sm:text-sm font-bold text-sky-500/80 pointer-events-none">
+                        點擊螢幕或按 J / K / L 捏爆！
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================
+             模式二：雙人輪流「芥末輪盤」派對模式
+             ===================================== -->
+        <section id="mode-roulette" class="hidden w-full flex-col gap-3">
+            <!-- 狀態提示橫幅 -->
+            <div class="glass-panel p-3 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <span id="roulette-turn-badge" class="px-4 py-1.5 rounded-full font-black text-white bg-pink-500 text-sm sm:text-lg shadow-sm transition-colors">
+                        輪到 1P 粉紅隊 挑選！
+                    </span>
+                    <span class="text-xs sm:text-sm font-bold text-gray-600">
+                        安全過關數：<strong id="roulette-safe-count" class="text-emerald-600 text-base">0</strong> / 10
+                    </span>
+                </div>
+
+                <!-- 芥末數量設定 -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-gray-500">芥末炸彈數：</span>
+                    <button id="bomb-cnt-1" onclick="setRouletteBombs(1)" class="kawaii-btn active px-2.5 py-1 text-xs">1 顆</button>
+                    <button id="bomb-cnt-2" onclick="setRouletteBombs(2)" class="kawaii-btn px-2.5 py-1 text-xs">2 顆</button>
+                </div>
+            </div>
+
+            <!-- 12 顆脆皮捏捏餐盤區 -->
+            <div class="glass-panel p-4 sm:p-8 flex flex-col items-center justify-center relative min-h-[400px]">
+                <p class="text-xs sm:text-sm font-bold text-gray-500 mb-4 text-center">
+                    盤子裡有 12 顆香脆的草莓糖葫蘆，但裡面藏了超辣芥末內餡！輪流捏一顆，捏到芥末的人接受懲罰！
+                </p>
+
+                <!-- 12 格網格 -->
+                <div id="roulette-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-6 w-full max-w-2xl place-items-center">
+                    <!-- 由 JS 生成 12 顆脆皮捏捏 -->
+                </div>
+
+                <!-- 輪盤結算彈窗 -->
+                <div id="roulette-result" class="hidden absolute inset-0 z-20 glass-panel bg-white/95 flex flex-col items-center justify-center p-6 text-center">
+                    <div id="roulette-result-emoji" class="text-7xl mb-3">🤢💚💥</div>
+                    <h2 id="roulette-result-title" class="text-2xl sm:text-4xl font-black text-emerald-700 mb-2">
+                        1P 捏爆了超辣芥末！
+                    </h2>
+                    <p id="roulette-result-desc" class="text-sm sm:text-base font-bold text-gray-600 mb-5">
+                        恭喜 2P 獲勝！1P 請接受真心話或大冒險懲罰吧！
+                    </p>
+                    <button onclick="initRoulette()" class="kawaii-btn text-lg px-7 py-3 bg-emerald-400 text-white border-emerald-200">
+                        🔄 再來一盤！
+                    </button>
+                </div>
+
+                <!-- 回合傳遞連結列 (免連線你點一顆 → 傳給朋友點下一顆) -->
+                <div class="mt-5 w-full max-w-2xl flex flex-wrap items-center justify-center gap-2">
+                    <button onclick="openRouletteShareModal()" class="kawaii-btn kawaii-btn-blue px-5 py-2.5 text-sm flex items-center gap-1.5">
+                        <span>📋</span> 複製盤面連結傳給朋友點下一顆
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================
+             模式三：自由雙人合奏 ASMR 紓壓模式
+             ===================================== -->
+        <section id="mode-asmr" class="hidden w-full flex-col gap-3">
+            <!-- 口味/造型選擇器與統計 -->
+            <div class="glass-panel p-3 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0" id="asmr-selector">
+                    <!-- 由 JS 動態生成 6 種脆皮甜點選擇按鈕 -->
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                    <div class="text-xs sm:text-sm font-bold text-gray-600">
+                        累計卡滋聲：<span id="asmr-counter" class="text-pink-500 font-black text-lg sm:text-xl">0</span> 次
+                    </div>
+                    <button onclick="openAsmrShareModal()" class="kawaii-btn px-3 py-1.5 text-xs sm:text-sm bg-amber-50 text-amber-700 border-amber-200">
+                        📋 複製甜點連結
+                    </button>
+                    <button onclick="repairAllAsmr()" class="kawaii-btn kawaii-btn-blue px-3 py-1.5 text-xs sm:text-sm">
+                        ✨ 重新裹糖衣
+                    </button>
+                </div>
+            </div>
+
+            <!-- 雙人自由互動大型工作台 (支援多點觸控與雙人鍵盤合奏) -->
+            <div class="glass-panel p-4 sm:p-8 flex flex-col items-center justify-center min-h-[420px] relative">
+                <div class="text-center mb-4">
+                    <span class="inline-block bg-amber-100 text-amber-700 font-extrabold text-xs px-3 py-1 rounded-full mb-1">
+                        🎧 建議開啟聲音，享受清脆糖衣碎裂 ASMR
+                    </span>
+                    <p class="text-xs sm:text-sm font-bold text-gray-500">
+                        支援手機雙人同時觸控，或使用鍵盤 <span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span> 與 <span class="key-cap">J</span><span class="key-cap">K</span><span class="key-cap">L</span> 一起捏！
+                    </p>
+                </div>
+
+                <!-- 6 顆大型脆皮捏捏展示架 -->
+                <div id="asmr-stage" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-8 w-full max-w-3xl place-items-center my-auto">
+                    <!-- 由 JS 動態生成 6 顆可反覆捏碎再自動復原的脆皮捏捏 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         JavaScript 核心邏輯 (零外部依賴・免連線 URL Hash/Query 分享・音效合成・粒子特效)
+         ========================================= -->
+    <script>
+        /**
+         * =================================================================
+         * 1. Web Audio API 擬真「脆皮糖衣破裂 + 軟Q回彈」音效合成器
+         * 完全不依賴外部音檔，確保在 CodePen 單一檔案中 100% 穩定發聲
+         * =================================================================
+         */
+        class CrispyAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            // 初始化或喚醒 AudioContext (需在使用者互動時呼叫)
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            /**
+             * 播放「卡滋！」清脆糖衣破裂聲 + 軟Q果凍回彈音
+             * @param {number} pitchMultiplier 音高倍率 (增加每次點擊的變化感)
+             * @param {boolean} isBigCrack 是否為完全捏爆的大破裂聲
+             */
+            playCrunch(pitchMultiplier = 1.0, isBigCrack = false) {
+                if (!this.enabled) return;
+                this.init();
+
+                const now = this.ctx.currentTime;
+
+                // --- 層次 A：高頻脆皮碎裂聲 (多個極短的白噪音脈衝模擬糖衣裂開) ---
+                const burstCount = isBigCrack ? 6 : 3;
+                for (let i = 0; i < burstCount; i++) {
+                    const delay = i * (0.015 + Math.random() * 0.015);
+                    const duration = 0.025 + Math.random() * 0.02;
+
+                    // 建立噪音緩衝區
+                    const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let j = 0; j < bufferSize; j++) {
+                        // 指數衰減噪音
+                        data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
+                    }
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    // 帶通濾波器：塑造「清脆糖殼」的頻率共鳴 (2200Hz ~ 4800Hz)
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = (2400 + Math.random() * 2200) * pitchMultiplier;
+                    filter.Q.value = 2.2;
+
+                    const gain = this.ctx.createGain();
+                    gain.gain.setValueAtTime(isBigCrack ? 0.65 : 0.45, now + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + delay + duration);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    noise.start(now + delay);
+                }
+
+                // --- 層次 B：軟Q果凍回彈音 (Boing / Squish 正弦波滑音) ---
+                const osc = this.ctx.createOscillator();
+                const oscGain = this.ctx.createGain();
+                osc.type = 'sine';
+
+                const baseFreq = (isBigCrack ? 260 : 320) * pitchMultiplier;
+                osc.frequency.setValueAtTime(baseFreq * 0.75, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.09);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.1, now + 0.18);
+
+                oscGain.gain.setValueAtTime(0.28, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                osc.connect(oscGain);
+                oscGain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+
+            // 播放黃金特大號捏爆的華麗和弦音效
+            playGoldBurst() {
+                if (!this.enabled) return;
+                this.init();
+                this.playCrunch(1.2, true);
+
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const now = this.ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+
+                    gain.gain.setValueAtTime(0.22, now + idx * 0.045);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.045);
+                    osc.stop(now + idx * 0.045 + 0.36);
+                });
+            }
+
+            // 播放炸彈 / 芥末中招的搞笑低音音效
+            playBomb() {
+                if (!this.enabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(48, now + 0.45);
+
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.48);
+            }
+        }
+
+        const audioEngine = new CrispyAudioEngine();
+
+        function toggleSound() {
+            audioEngine.enabled = !audioEngine.enabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (audioEngine.enabled) {
+                audioEngine.init();
+                audioEngine.playCrunch(1.2, false);
+                icon.textContent = '🔊';
+                text.textContent = '音效開';
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = '音效關';
+            }
+        }
+
+        /**
+         * =================================================================
+         * 2. 全螢幕糖衣碎片與星星粒子特效引擎 (Canvas 2D)
+         * =================================================================
+         */
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class SugarParticle {
+            constructor(x, y, colors, isBig = false) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (isBig ? 5 : 3) + Math.random() * (isBig ? 10 : 7);
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed - (isBig ? 4 : 2);
+                this.gravity = 0.35;
+                this.size = (isBig ? 7 : 5) + Math.random() * 6;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * Math.PI * 2;
+                this.vRot = (Math.random() - 0.5) * 0.25;
+                this.alpha = 1;
+                this.decay = 0.022 + Math.random() * 0.015;
+                // 形狀：0 = 三角形碎糖片, 1 = 閃亮四角星, 2 = 圓潤糖珠
+                this.shape = Math.floor(Math.random() * 3);
+            }
+
+            update() {
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.vRot;
+                this.alpha -= this.decay;
+            }
+
+            draw(context) {
+                if (this.alpha <= 0) return;
+                context.save();
+                context.globalAlpha = Math.max(0, this.alpha);
+                context.translate(this.x, this.y);
+                context.rotate(this.rotation);
+                context.fillStyle = this.color;
+
+                if (this.shape === 0) {
+                    // 碎糖片多邊形 (帶白邊光澤)
+                    context.beginPath();
+                    context.moveTo(0, -this.size);
+                    context.lineTo(this.size * 0.85, this.size * 0.7);
+                    context.lineTo(-this.size * 0.85, this.size * 0.5);
+                    context.closePath();
+                    context.fill();
+                    context.strokeStyle = 'rgba(255,255,255,0.8)';
+                    context.lineWidth = 1.5;
+                    context.stroke();
+                } else if (this.shape === 1) {
+                    // 閃亮星星
+                    context.beginPath();
+                    for (let i = 0; i < 4; i++) {
+                        const r = i % 2 === 0 ? this.size * 1.2 : this.size * 0.4;
+                        const a = (i * Math.PI) / 2;
+                        context.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                    }
+                    context.closePath();
+                    context.fill();
+                } else {
+                    // 糖珠
+                    context.beginPath();
+                    context.arc(0, 0, this.size * 0.55, 0, Math.PI * 2);
+                    context.fill();
+                }
+
+                context.restore();
+            }
+        }
+
+        function spawnSugarBurst(x, y, colors = ['#ffffff', '#ffd1dc', '#ffe066', '#ff8fab'], count = 18, isBig = false) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new SugarParticle(x, y, colors, isBig));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw(ctx);
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // 顯示浮動文字提示 (+1, 卡滋!, 爆擊!)
+        function showFloatingText(x, y, text, color = '#ff476e') {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.textContent = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.color = color;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 750);
+        }
+
+        // 手機震動回饋
+        function triggerHaptic(ms = 20) {
+            try {
+                if (navigator.vibrate) navigator.vibrate(ms);
+            } catch (_) {}
+        }
+
+        // Toast 提示
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+
+        // 複製文字到剪貼簿 (相容 iFrame / CodePen)
+        function copyTextSafe(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (_) {}
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        /**
+         * =================================================================
+         * 2.5 免連線 URL Hash / Query 編碼分享引擎 (零後端・零資料庫)
+         * 支援同時讀取 ?param= 與 #param=，相容 CodePen 與所有靜態網頁
+         * =================================================================
+         */
+        let myPlayerName = localStorage.getItem('squishy_player_name') || '捏捏高手';
+        let activeChallenge = null; // { mode, name, score, seed }
+        let lastBattleSeed = Math.floor(Math.random() * 999999);
+        let battleSeededRng = null;
+        let currentShareUrl = '';
+        let currentShareText = '';
+
+        // 可重現隨機數產生器 (Mulberry32) - 確保雙人對決挑戰者看到完全相同的甜點順序
+        function createSeededRandom(seed) {
+            let a = seed >>> 0;
+            return function() {
+                a |= 0; a = a + 0x6D2B79F5 | 0;
+                let t = Math.imul(a ^ a >>> 15, 1 | a);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function updatePlayerName(val) {
+            myPlayerName = val.trim() || '捏捏高手';
+            try { localStorage.setItem('squishy_player_name', myPlayerName); } catch (_) {}
+            // 若分享視窗開著，即時重新產生網址
+            if (!document.getElementById('share-modal').classList.contains('hidden')) {
+                refreshShareModalUrl();
+            }
+        }
+
+        // Base64 URL 安全編碼/解碼 (支援中文)
+        function encodeState(obj) {
+            const json = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(json);
+            let bin = '';
+            bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeState(str) {
+            try {
+                let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function getBaseUrl() {
+            return window.location.href.split('?')[0].split('#')[0];
+        }
+
+        function buildShareUrl(paramsObj) {
+            const params = new URLSearchParams();
+            Object.entries(paramsObj).forEach(([k, v]) => {
+                if (v !== undefined && v !== null) params.set(k, String(v));
+            });
+            // 同時使用 Hash (#) 避免部分 iframe 或靜態平台阻擋 query string
+            return `${getBaseUrl()}#${params.toString()}`;
+        }
+
+        function parseIncomingParams() {
+            const hashStr = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+            const searchStr = window.location.search.startsWith('?') ? window.location.search.slice(1) : '';
+            return new URLSearchParams(hashStr || searchStr);
+        }
+
+        let currentShareType = 'battle'; // 'battle' | 'roulette' | 'asmr'
+
+        function openShareDrawer() {
+            if (currentMode === 'battle') openBattleShareModal();
+            else if (currentMode === 'roulette') openRouletteShareModal();
+            else openAsmrShareModal();
+        }
+
+        function openBattleShareModal() {
+            currentShareType = 'battle';
+            document.getElementById('player-name-input').value = myPlayerName;
+            document.getElementById('share-modal-title').textContent = '⚡ 分享你的對決挑戰連結';
+            document.getElementById('share-modal-desc').textContent = `把你的 ${battleState.p1.score} 分與同一組甜點順序包進網址，朋友點開就能直接挑戰！`;
+            refreshShareModalUrl();
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function openRouletteShareModal() {
+            currentShareType = 'roulette';
+            document.getElementById('player-name-input').value = myPlayerName;
+            document.getElementById('share-modal-title').textContent = '💣 傳遞芥末輪盤給朋友';
+            document.getElementById('share-modal-desc').textContent = '已把目前盤面與隱藏芥末位置加密打包在網址中，傳給朋友點下一顆！';
+            refreshShareModalUrl();
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function openAsmrShareModal() {
+            currentShareType = 'asmr';
+            document.getElementById('player-name-input').value = myPlayerName;
+            const t = SQUISHY_TYPES[currentAsmrTypeIdx];
+            document.getElementById('share-modal-title').textContent = '🎧 分享你的脆皮甜點組合';
+            document.getElementById('share-modal-desc').textContent = `朋友點開連結就會直接載入「${t.emoji} ${t.name}」一起紓壓卡滋！`;
+            refreshShareModalUrl();
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function refreshShareModalUrl() {
+            if (currentShareType === 'battle') {
+                currentShareUrl = buildShareUrl({
+                    mode: 'battle',
+                    name: myPlayerName,
+                    score: battleState.p1.score,
+                    seed: lastBattleSeed
+                });
+                currentShareText = `我在「脆皮捏捏雙人派對」拿到 ${battleState.p1.score} 分！點開連結用一樣的順序挑戰我 👉`;
+            } else if (currentShareType === 'roulette') {
+                const payload = encodeState({
+                    b: rouletteState.bombCount,
+                    t: rouletteState.turn,
+                    o: rouletteState.items.map(i => i.opened ? 1 : 0),
+                    m: rouletteState.items.map(i => i.isBomb ? 1 : 0),
+                    f: myPlayerName
+                });
+                currentShareUrl = buildShareUrl({ mode: 'roulette', state: payload });
+                currentShareText = `輪到你捏草莓糖葫蘆囉！小心裡面藏了超辣芥末 👉`;
+            } else {
+                currentShareUrl = buildShareUrl({
+                    mode: 'asmr',
+                    type: currentAsmrTypeIdx,
+                    name: myPlayerName
+                });
+                const t = SQUISHY_TYPES[currentAsmrTypeIdx];
+                currentShareText = `快來跟我一起捏爆「${t.name}」聽超療癒卡滋聲！👉`;
+            }
+            document.getElementById('share-url-output').value = currentShareUrl;
+        }
+
+        function closeShareDrawer() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        function copyGeneratedShareLink() {
+            const input = document.getElementById('share-url-output');
+            const ok = copyTextSafe(currentShareUrl);
+            input.select();
+            audioEngine.playCrunch(1.25, false);
+            showToast(ok ? '📋 已複製連結！快傳給朋友吧' : '請長按或按 Ctrl+C 複製網址！');
+        }
+
+        async function nativeShareGeneratedLink() {
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: '脆皮捏捏雙人派對',
+                        text: currentShareText,
+                        url: currentShareUrl
+                    });
+                    return;
+                } catch (_) {}
+            }
+            copyGeneratedShareLink();
+        }
+
+        function clearChallengeMode() {
+            activeChallenge = null;
+            document.getElementById('challenge-banner').classList.add('hidden');
+            window.history.replaceState({}, '', getBaseUrl());
+            resetBattleUI();
+            showToast('🎮 已回到單機自由模式');
+        }
+
+        function applyIncomingShareLink() {
+            const params = parseIncomingParams();
+            const mode = params.get('mode');
+            if (!mode) return;
+
+            const banner = document.getElementById('challenge-banner');
+            const badge = document.getElementById('challenge-badge');
+            const text = document.getElementById('challenge-text');
+
+            if (mode === 'battle') {
+                const name = params.get('name') || '神秘玩家';
+                const score = parseInt(params.get('score') || '0', 10);
+                const seed = parseInt(params.get('seed') || '12345', 10);
+                activeChallenge = { mode: 'battle', name, score, seed };
+                lastBattleSeed = seed;
+
+                badge.textContent = '🏆 對決挑戰';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black text-white bg-pink-500';
+                text.textContent = `你要挑戰 [${name}] 的 ${score} 分！(相同甜點順序)`;
+                banner.classList.remove('hidden');
+
+                switchMode('battle');
+                document.getElementById('battle-overlay-title').textContent = `挑戰 [${name}] 的 ${score} 分！`;
+                document.getElementById('battle-overlay-desc').innerHTML = `
+                    你將使用與 <strong>${name}</strong> 完全相同的甜點出現順序！<br>
+                    限時 30 秒，超越 <strong>${score} 分</strong>就贏啦！
+                `;
+            } else if (mode === 'roulette') {
+                const rawState = params.get('state');
+                const decoded = rawState ? decodeState(rawState) : null;
+                if (decoded && Array.isArray(decoded.o) && Array.isArray(decoded.m) && decoded.o.length === 12) {
+                    switchMode('roulette');
+                    rouletteState.bombCount = decoded.b || 1;
+                    rouletteState.turn = decoded.t || 1;
+                    rouletteState.items = decoded.o.map((opened, i) => ({
+                        opened: opened === 1,
+                        isBomb: decoded.m[i] === 1
+                    }));
+                    rouletteState.safeOpened = rouletteState.items.filter(i => i.opened && !i.isBomb).length;
+                    rouletteState.gameOver = false;
+
+                    document.getElementById('bomb-cnt-1').classList.toggle('active', rouletteState.bombCount === 1);
+                    document.getElementById('bomb-cnt-2').classList.toggle('active', rouletteState.bombCount === 2);
+
+                    badge.textContent = '💣 芥末輪盤接力';
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black text-white bg-emerald-600';
+                    text.textContent = `[${decoded.f || '朋友'}] 已經捏過了，現在換你挑一顆！`;
+                    banner.classList.remove('hidden');
+
+                    updateRouletteHeader();
+                    renderRouletteGrid();
+                }
+            } else if (mode === 'asmr') {
+                const typeIdx = parseInt(params.get('type') || '0', 10);
+                const fromName = params.get('name') || '朋友';
+                if (!Number.isNaN(typeIdx) && typeIdx >= 0 && typeIdx < SQUISHY_TYPES.length) {
+                    currentAsmrTypeIdx = typeIdx;
+                }
+                badge.textContent = '🎧 好友甜點分享';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black text-white bg-amber-500';
+                text.textContent = `[${fromName}] 分享了「${SQUISHY_TYPES[currentAsmrTypeIdx].name}」給你一起捏！`;
+                banner.classList.remove('hidden');
+                switchMode('asmr');
+            }
+        }
+
+        /**
+         * =================================================================
+         * 3. 可愛脆皮捏捏 SVG 造型資料庫
+         * 包含光澤感、糖衣高光、萌萌表情與糖衣裂紋圖層
+         * =================================================================
+         */
+        const SQUISHY_TYPES = [
+            {
+                id: 'tanghulu',
+                name: '草莓糖葫蘆',
+                emoji: '🍓',
+                colors: ['#ff4d6d', '#ff8fa3', '#ffffff', '#fff0f3'],
+                renderSVG: (size = 140) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 竹籤 -->
+                        <rect x="76" y="15" width="8" height="135" rx="4" fill="#e6ccb2" stroke="#b08968" stroke-width="2"/>
+                        <!-- 頂部糖衣草莓 -->
+                        <circle cx="80" cy="55" r="34" fill="#ff4d6d" stroke="#ffccd5" stroke-width="5"/>
+                        <circle cx="80" cy="55" r="36" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="3"/>
+                        <!-- 草莓葉子 -->
+                        <path d="M62 25 Q80 35 98 25 Q88 18 80 23 Q72 18 62 25 Z" fill="#52b788"/>
+                        <!-- 底部糖衣草莓 -->
+                        <circle cx="80" cy="108" r="32" fill="#ff4d6d" stroke="#ffccd5" stroke-width="5"/>
+                        <!-- 可愛表情 -->
+                        <circle cx="70" cy="53" r="3.5" fill="#4a3b47"/>
+                        <circle cx="90" cy="53" r="3.5" fill="#4a3b47"/>
+                        <path d="M76 58 Q80 63 84 58" stroke="#4a3b47" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="64" cy="58" rx="4" ry="2.5" fill="#ffccd5" opacity="0.8"/>
+                        <ellipse cx="96" cy="58" rx="4" ry="2.5" fill="#ffccd5" opacity="0.8"/>
+                        <!-- 脆皮糖衣高光 -->
+                        <path d="M56 42 Q64 30 78 30" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/>
+                        <circle cx="54" cy="50" r="2.5" fill="#ffffff" opacity="0.9"/>
+                        <path d="M58 96 Q65 86 76 86" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                    </svg>`
+            },
+            {
+                id: 'donut',
+                name: '脆皮草莓甜甜圈',
+                emoji: '🍩',
+                colors: ['#ff758f', '#ffb3c1', '#ffe066', '#ffffff'],
+                renderSVG: (size = 140) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 甜甜圈本體 -->
+                        <circle cx="80" cy="82" r="56" fill="#f4a261" stroke="#e76f51" stroke-width="3"/>
+                        <!-- 脆皮粉紅糖霜 -->
+                        <path d="M26 78 C26 42, 134 42, 134 78 C134 95, 120 90, 112 98 C104 106, 94 92, 80 98 C66 104, 56 92, 46 98 C36 104, 26 92, 26 78 Z" fill="#ff8fab" stroke="#ffffff" stroke-width="3"/>
+                        <!-- 中央孔洞 -->
+                        <circle cx="80" cy="82" r="20" fill="#fff0f3" stroke="#e76f51" stroke-width="3"/>
+                        <!-- 彩色糖針 -->
+                        <rect x="52" y="45" width="10" height="4" rx="2" fill="#ffe066" transform="rotate(-25 52 45)"/>
+                        <rect x="98" y="42" width="10" height="4" rx="2" fill="#4cc9f0" transform="rotate(20 98 42)"/>
+                        <rect x="76" y="36" width="10" height="4" rx="2" fill="#ffffff" transform="rotate(5 76 36)"/>
+                        <rect x="42" y="68" width="10" height="4" rx="2" fill="#b5179e" transform="rotate(40 42 68)"/>
+                        <rect x="112" y="65" width="10" height="4" rx="2" fill="#80ed99" transform="rotate(-35 112 65)"/>
+                        <!-- 脆皮光澤 -->
+                        <path d="M44 52 Q62 34 92 34" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                    </svg>`
+            },
+            {
+                id: 'pudding',
+                name: '焦糖脆皮布丁',
+                emoji: '🍮',
+                colors: ['#ffd166', '#fca311', '#7f4f24', '#ffffff'],
+                renderSVG: (size = 140) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 盤子 -->
+                        <ellipse cx="80" cy="132" rx="66" ry="14" fill="#ffffff" stroke="#e2d5de" stroke-width="3"/>
+                        <!-- 布丁本體 -->
+                        <path d="M42 52 L118 52 L130 126 C130 132, 30 132, 30 126 Z" fill="#ffd166" stroke="#f4a261" stroke-width="3"/>
+                        <!-- 脆皮焦糖頂蓋 -->
+                        <path d="M42 52 C42 40, 118 40, 118 52 L121 68 C112 76, 104 64, 95 72 C86 80, 76 64, 65 72 C54 80, 46 66, 39 70 Z" fill="#7f4f24" stroke="#b08968" stroke-width="2.5"/>
+                        <!-- 萌萌臉 -->
+                        <circle cx="66" cy="96" r="4" fill="#4a3b47"/>
+                        <circle cx="94" cy="96" r="4" fill="#4a3b47"/>
+                        <path d="M75 102 Q80 108 85 102" stroke="#4a3b47" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="56" cy="101" rx="5" ry="3" fill="#ff8fab" opacity="0.7"/>
+                        <ellipse cx="104" cy="101" rx="5" ry="3" fill="#ff8fab" opacity="0.7"/>
+                        <!-- 焦糖脆片反光 -->
+                        <path d="M54 48 Q80 42 106 48" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
+                    </svg>`
+            },
+            {
+                id: 'puff',
+                name: '酥皮奶油泡芙',
+                emoji: '🧁',
+                colors: ['#f4a261', '#ffe8d6', '#ffffff', '#ffd166'],
+                renderSVG: (size = 140) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 下半部泡芙 -->
+                        <ellipse cx="80" cy="104" rx="54" ry="34" fill="#e09f3e" stroke="#bb7e28" stroke-width="3"/>
+                        <!-- 爆漿鮮奶油夾層 -->
+                        <path d="M26 92 Q40 105 55 92 Q70 106 85 92 Q100 106 115 92 Q128 104 134 90 L130 80 L30 80 Z" fill="#fffdf9" stroke="#f8edeb" stroke-width="2"/>
+                        <!-- 上半部脆皮波蘿殼 -->
+                        <path d="M28 84 C28 38, 132 38, 132 84 C115 92, 45 92, 28 84 Z" fill="#f4a261" stroke="#e76f51" stroke-width="3"/>
+                        <!-- 脆皮格紋 -->
+                        <path d="M55 46 L48 82 M80 42 L80 86 M105 46 L112 82 M40 64 L120 64" stroke="#e76f51" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+                        <!-- 糖粉光澤 -->
+                        <path d="M50 52 Q80 40 110 52" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                    </svg>`
+            },
+            {
+                id: 'icebar',
+                name: '巧克力脆皮雪糕',
+                emoji: '🍫',
+                colors: ['#6f4e37', '#a47148', '#ffe066', '#ffffff'],
+                renderSVG: (size = 140) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 雪糕木棒 -->
+                        <rect x="70" y="110" width="20" height="38" rx="10" fill="#e6ccb2" stroke="#b08968" stroke-width="3"/>
+                        <!-- 巧克力脆皮外殼 -->
+                        <rect x="44" y="22" width="72" height="96" rx="32" fill="#582f0e" stroke="#7f4f24" stroke-width="4"/>
+                        <!-- 堅果脆粒 -->
+                        <circle cx="62" cy="44" r="3" fill="#ffe8d6"/>
+                        <circle cx="96" cy="52" r="3.5" fill="#ffe8d6"/>
+                        <circle cx="68" cy="78" r="3" fill="#ffe8d6"/>
+                        <circle cx="94" cy="92" r="3" fill="#ffe8d6"/>
+                        <!-- 萌萌表情 -->
+                        <circle cx="68" cy="64" r="4" fill="#ffffff"/>
+                        <circle cx="92" cy="64" r="4" fill="#ffffff"/>
+                        <path d="M75 72 Q80 77 85 72" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <!-- 脆皮反光 -->
+                        <path d="M56 36 L56 85" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+                    </svg>`
+            },
+            {
+                id: 'macaron',
+                name: '馬卡龍脆殼捏捏',
+                emoji: '🧁',
+                colors: ['#b5179e', '#f72585', '#bde0fe', '#ffffff'],
+                renderSVG: (size = 140) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 下層餅殼 -->
+                        <rect x="28" y="92" width="104" height="28" rx="14" fill="#c77dff" stroke="#9d4edd" stroke-width="3"/>
+                        <!-- 蕾絲裙邊 -->
+                        <rect x="24" y="84" width="112" height="10" rx="5" fill="#e0aaff"/>
+                        <!-- 奶油夾心 -->
+                        <rect x="30" y="72" width="100" height="14" rx="7" fill="#fff0f3"/>
+                        <!-- 上層脆皮餅殼 -->
+                        <path d="M28 72 C28 38, 132 38, 132 72 Z" fill="#c77dff" stroke="#9d4edd" stroke-width="3"/>
+                        <!-- 可愛眼睛 -->
+                        <circle cx="66" cy="58" r="3.5" fill="#4a3b47"/>
+                        <circle cx="94" cy="58" r="3.5" fill="#4a3b47"/>
+                        <path d="M76 62 Q80 66 84 62" stroke="#4a3b47" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <!-- 高光 -->
+                        <path d="M48 48 Q80 38 112 48" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.85"/>
+                    </svg>`
+            }
+        ];
+
+        // 特殊物件：黃金特大號捏捏 & 炸彈魔鬼椒
+        const SPECIAL_SQUISHIES = {
+            gold: {
+                name: '黃金特大號脆皮王',
+                colors: ['#ffd700', '#fff3b0', '#ffaa00', '#ffffff'],
+                renderSVG: (size = 165) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-lg">
+                        <defs>
+                            <radialGradient id="goldGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#fff3b0"/>
+                                <stop offset="50%" stop-color="#ffd166"/>
+                                <stop offset="100%" stop-color="#f77f00"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- 皇冠 -->
+                        <path d="M55 34 L63 16 L80 28 L97 16 L105 34 Z" fill="#ffd700" stroke="#e09f3e" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- 黃金巨無霸本體 -->
+                        <circle cx="80" cy="88" r="56" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="5"/>
+                        <!-- 星星眼 -->
+                        <text x="54" y="88" font-size="22">⭐</text>
+                        <text x="86" y="88" font-size="22">⭐</text>
+                        <path d="M68 102 Q80 116 92 102" stroke="#7f4f24" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- 閃亮高光 -->
+                        <path d="M44 64 Q60 42 88 42" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.9"/>
+                    </svg>`
+            },
+            bomb: {
+                name: '超辣魔鬼椒',
+                colors: ['#ef233c', '#d90429', '#38b000', '#2b2d42'],
+                renderSVG: (size = 135) => `
+                    <svg width="${size}" height="${size}" viewBox="0 0 160 160" class="overflow-visible drop-shadow-md">
+                        <!-- 辣椒蒂頭 -->
+                        <path d="M76 34 Q80 14 96 18" stroke="#38b000" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <!-- 辣椒本體 -->
+                        <path d="M52 44 C35 70, 48 135, 86 142 C112 146, 124 95, 108 44 C94 34, 66 34, 52 44 Z" fill="#ef233c" stroke="#9b2226" stroke-width="4"/>
+                        <!-- 邪惡表情 -->
+                        <path d="M58 68 L74 76 M102 68 L86 76" stroke="#2b2d42" stroke-width="4" stroke-linecap="round"/>
+                        <circle cx="66" cy="80" r="4" fill="#ffe066"/>
+                        <circle cx="94" cy="80" r="4" fill="#ffe066"/>
+                        <path d="M66 104 Q80 94 94 104" stroke="#2b2d42" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- 危險標誌 -->
+                        <text x="68" y="130" font-size="20">🌶️</text>
+                    </svg>`
+            }
+        };
+
+        // 糖衣裂紋 SVG 疊加層 (隨著點擊次數顯示越來越密的裂痕)
+        function getCrackSVG(stage) {
+            if (stage <= 0) return '';
+            const lines = [
+                '<path d="M80 35 L72 58 L88 72 L75 95" stroke="rgba(255,255,255,0.9)" stroke-width="3" fill="none" stroke-linecap="round"/>',
+                '<path d="M45 75 L72 58 M112 68 L88 72" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+                '<path d="M55 108 L75 95 L105 112 M62 42 L72 58" stroke="rgba(255,255,255,0.95)" stroke-width="3" fill="none" stroke-linecap="round"/>'
+            ];
+            return `
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    ${lines.slice(0, stage).join('')}
+                </svg>
+            `;
+        }
+
+        /**
+         * =================================================================
+         * 4. 遊戲狀態管理與分頁切換
+         * =================================================================
+         */
+        let currentMode = 'battle'; // 'battle' | 'roulette' | 'asmr'
+
+        function switchMode(mode, fromRemote = false) {
+            audioEngine.init();
+            if (!fromRemote) audioEngine.playCrunch(1.1, false);
+            currentMode = mode;
+
+            // 更新按鈕樣式
+            ['battle', 'roulette', 'asmr'].forEach(m => {
+                const btn = document.getElementById(`tab-${m}`);
+                const sec = document.getElementById(`mode-${m}`);
+                if (m === mode) {
+                    btn.classList.add('active');
+                    sec.classList.remove('hidden');
+                    sec.classList.add('flex');
+                } else {
+                    btn.classList.remove('active');
+                    sec.classList.add('hidden');
+                    sec.classList.remove('flex');
+                }
+            });
+
+            // 停止對戰計時器（若切換離開對戰模式）
+            if (mode !== 'battle' && battleState.timerId) {
+                clearInterval(battleState.timerId);
+                battleState.isPlaying = false;
+            }
+
+            if (mode === 'roulette' && !fromRemote) initRoulette();
+            if (mode === 'asmr') initAsmr(fromRemote);
+
+            if (!fromRemote && window.Multiplayer?.state?.mode === 'online') {
+                window.Multiplayer.patchRoom({ activeMode: mode });
+            }
+        }
+
+        function resetCurrentMode() {
+            audioEngine.playCrunch(1.0, false);
+            if (currentMode === 'battle') {
+                resetBattleUI();
+            } else if (currentMode === 'roulette') {
+                initRoulette();
+            } else if (currentMode === 'asmr') {
+                asmrCount = 0;
+                document.getElementById('asmr-counter').textContent = '0';
+                initAsmr();
+            }
+        }
+
+        /**
+         * =================================================================
+         * 5. 模式一：雙人同屏對決邏輯 (1P vs 2P)
+         * =================================================================
+         */
+        const battleState = {
+            isPlaying: false,
+            timeLeft: 30.0,
+            timerId: null,
+            p1: { score: 0, target: null, hp: 1, maxHp: 1 },
+            p2: { score: 0, target: null, hp: 1, maxHp: 1 }
+        };
+
+        function resetBattleUI() {
+            clearInterval(battleState.timerId);
+            battleState.isPlaying = false;
+            battleState.timeLeft = 30.0;
+            battleState.p1.score = 0;
+            battleState.p2.score = 0;
+
+            document.getElementById('p1-score').textContent = '0';
+            document.getElementById('p2-score').textContent = '0';
+            document.getElementById('battle-timer').textContent = '30.0';
+
+            const overlay = document.getElementById('battle-overlay');
+            overlay.classList.remove('hidden');
+            document.getElementById('battle-overlay-icon').textContent = '🍓⚡🍩';
+            document.getElementById('battle-overlay-title').textContent = '雙人脆皮手速大戰！';
+            document.getElementById('battle-overlay-desc').innerHTML = `
+                限時 30 秒，瘋狂捏爆眼前的脆皮甜點！<br>
+                🌟 <span class="text-amber-500">黃金特大號</span> 連點 5 下爆出超高分！<br>
+                🌶️ <span class="text-red-500">超辣魔鬼椒</span> 千萬別碰，會扣 5 分喔！
+            `;
+        }
+
+        function startBattle() {
+            audioEngine.init();
+            // 若處於挑戰模式，沿用對方網址中的 seed，否則產生新 seed
+            lastBattleSeed = activeChallenge?.seed ?? Math.floor(Math.random() * 999999);
+            battleSeededRng = createSeededRandom(lastBattleSeed);
+            document.getElementById('btn-share-battle').classList.add('hidden');
+            document.getElementById('battle-share-hint').classList.add('hidden');
+            startBattleLocal(Date.now());
+        }
+
+        function startBattleLocal(startTime) {
+            audioEngine.playGoldBurst();
+
+            battleState.isPlaying = true;
+            battleState.timeLeft = 30.0;
+            battleState.p1.score = 0;
+            battleState.p2.score = 0;
+
+            document.getElementById('p1-score').textContent = '0';
+            document.getElementById('p2-score').textContent = '0';
+            document.getElementById('battle-overlay').classList.add('hidden');
+
+            spawnBattleTarget(1);
+            spawnBattleTarget(2);
+
+            clearInterval(battleState.timerId);
+            battleState.timerId = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                battleState.timeLeft = Math.max(0, 30.0 - elapsed);
+                if (battleState.timeLeft <= 0) {
+                    endBattle();
+                }
+                document.getElementById('battle-timer').textContent = battleState.timeLeft.toFixed(1);
+            }, 100);
+        }
+
+        function endBattle() {
+            clearInterval(battleState.timerId);
+            battleState.isPlaying = false;
+            audioEngine.playGoldBurst();
+
+            const s1 = battleState.p1.score;
+            const s2 = battleState.p2.score;
+            let title = '';
+            let desc = '手速太神啦！可以把這個分數包成連結傳給朋友挑戰喔！';
+            let icon = '🏆';
+
+            if (activeChallenge?.mode === 'battle') {
+                const targetScore = activeChallenge.score;
+                const oppName = activeChallenge.name;
+                if (s1 > targetScore) {
+                    title = `🎉 挑戰成功！你贏了 [${oppName}]！`;
+                    desc = `你的分數：${s1} 分 vs ${oppName}：${targetScore} 分！快回傳連結炫耀一下吧！`;
+                    icon = '👑🌸';
+                } else if (s1 < targetScore) {
+                    title = `😢 差一點！[${oppName}] 獲勝`;
+                    desc = `你的分數：${s1} 分 vs ${oppName}：${targetScore} 分！再挑戰一次或傳新連結吧！`;
+                    icon = '💪🔥';
+                } else {
+                    title = `🤝 不可思議的平手！(${s1} 分)`;
+                    desc = `你跟 [${oppName}] 一模一樣強！`;
+                    icon = '✨🤝✨';
+                }
+            } else {
+                if (s1 > s2) {
+                    title = `🎉 1P 粉紅隊 獲勝！(${s1} vs ${s2})`;
+                    icon = '👑🌸';
+                } else if (s2 > s1) {
+                    title = `🎉 2P 藍天隊 獲勝！(${s2} vs ${s1})`;
+                    icon = '👑💎';
+                } else {
+                    title = `🤝 不可思議的平手！(${s1} 分)`;
+                    icon = '✨🤝✨';
+                }
+            }
+
+            const overlay = document.getElementById('battle-overlay');
+            overlay.classList.remove('hidden');
+            document.getElementById('battle-overlay-icon').textContent = icon;
+            document.getElementById('battle-overlay-title').textContent = title;
+            document.getElementById('battle-overlay-desc').textContent = desc;
+
+            // 顯示免連線複製挑戰連結按鈕
+            document.getElementById('btn-share-battle').classList.remove('hidden');
+            const hint = document.getElementById('battle-share-hint');
+            hint.textContent = `✨ 你的 ${s1} 分挑戰連結已準備好，點上方按鈕複製傳給朋友！`;
+            hint.classList.remove('hidden');
+        }
+
+        // 為指定玩家生成下一個脆皮捏捏
+        function spawnBattleTarget(playerNum) {
+            const pKey = playerNum === 1 ? 'p1' : 'p2';
+            const container = document.getElementById(`${pKey}-target-container`);
+
+            // 機率決定物件類型：使用 seeded random 讓挑戰者看到相同順序
+            const rng = (playerNum === 1 && battleSeededRng) ? battleSeededRng : Math.random;
+            const rand = rng();
+            let typeObj;
+            let kind = 'normal';
+            let maxHp = 1;
+
+            if (rand < 0.16) {
+                kind = 'gold';
+                typeObj = SPECIAL_SQUISHIES.gold;
+                maxHp = 5;
+            } else if (rand < 0.30) {
+                kind = 'bomb';
+                typeObj = SPECIAL_SQUISHIES.bomb;
+                maxHp = 1;
+            } else {
+                kind = 'normal';
+                typeObj = SQUISHY_TYPES[Math.floor(rng() * SQUISHY_TYPES.length)];
+                maxHp = rng() < 0.35 ? 2 : 1; // 35% 機率需要捏 2 下
+            }
+
+            battleState[pKey].target = { kind, typeObj };
+            battleState[pKey].hp = maxHp;
+            battleState[pKey].maxHp = maxHp;
+
+            const badgeHTML = kind === 'gold'
+                ? `<span class="bg-amber-400 text-white text-xs font-black px-3 py-0.5 rounded-full mb-2 animate-pulse shadow">🌟 連點 ${maxHp} 下爆大獎！</span>`
+                : kind === 'bomb'
+                ? `<span class="bg-red-500 text-white text-xs font-black px-3 py-0.5 rounded-full mb-2 shadow">⚠️ 危險！別捏魔鬼椒！(自動刷新)</span>`
+                : `<span class="bg-white/80 text-gray-600 text-xs font-bold px-3 py-0.5 rounded-full mb-2">${typeObj.name} ${maxHp > 1 ? '(雙層脆皮!)' : ''}</span>`;
+
+            container.innerHTML = `
+                ${badgeHTML}
+                <div id="${pKey}-squishy-el" class="squishy-wrapper squish-animate">
+                    ${typeObj.renderSVG(kind === 'gold' ? 165 : 140)}
+                    <div id="${pKey}-crack" class="crack-overlay"></div>
+                </div>
+            `;
+
+            // 如果是魔鬼椒，若玩家忍住不點，1.8 秒後自動換成安全甜點
+            if (kind === 'bomb') {
+                const currentTargetRef = battleState[pKey].target;
+                setTimeout(() => {
+                    if (battleState.isPlaying && battleState[pKey].target === currentTargetRef) {
+                        spawnBattleTarget(playerNum);
+                    }
+                }, 1700);
+            }
+        }
+
+        // 處理玩家點擊/按鍵捏爆動作
+        function triggerBattleSquish(playerNum, clientX, clientY) {
+            if (!battleState.isPlaying) return;
+
+            // 線上模式時，各自只能操作自己的區域
+            const mp = window.Multiplayer;
+            if (mp?.state?.mode === 'online') {
+                const myNum = mp.state.role === 'p1' ? 1 : 2;
+                if (playerNum !== myNum) return;
+            }
+
+            const pKey = playerNum === 1 ? 'p1' : 'p2';
+            const pData = battleState[pKey];
+            if (!pData.target) return;
+
+            const el = document.getElementById(`${pKey}-squishy-el`);
+            if (!el) return;
+
+            triggerHaptic(18);
+            // 取得特效座標（若為鍵盤觸發則取元素中心點）
+            const rect = el.getBoundingClientRect();
+            const fx = clientX ?? (rect.left + rect.width / 2);
+            const fy = clientY ?? (rect.top + rect.height / 2);
+
+            // 觸發 Q 彈動畫重置
+            el.classList.remove('squish-animate');
+            void el.offsetWidth; // 強制 reflow
+            el.classList.add('squish-animate');
+
+            const { kind, typeObj } = pData.target;
+
+            // 情況 1：誤觸魔鬼椒炸彈
+            if (kind === 'bomb') {
+                audioEngine.playBomb();
+                triggerHaptic(80);
+                pData.score = Math.max(0, pData.score - 5);
+                document.getElementById(`${pKey}-score`).textContent = pData.score;
+                spawnSugarBurst(fx, fy, typeObj.colors, 22, true);
+                showFloatingText(fx, fy - 20, '🌶️ 好辣！-5 分', '#ef233c');
+
+                // 區域震動
+                const zone = document.getElementById(`${pKey}-zone`);
+                zone.classList.remove('shake-effect');
+                void zone.offsetWidth;
+                zone.classList.add('shake-effect');
+
+                if (mp?.state?.mode === 'online') {
+                    mp.patchRoom(playerNum === 1 ? { 'battle.p1Score': pData.score } : { 'battle.p2Score': pData.score });
+                }
+
+                spawnBattleTarget(playerNum);
+                return;
+            }
+
+            // 情況 2：一般甜點或黃金特大號扣血
+            pData.hp -= 1;
+
+            if (pData.hp > 0) {
+                // 尚未完全捏爆：出現糖衣裂痕 + 清脆小卡滋聲
+                audioEngine.playCrunch(1.0 + (pData.maxHp - pData.hp) * 0.12, false);
+                spawnSugarBurst(fx, fy, typeObj.colors, 10, false);
+                showFloatingText(fx, fy - 15, '卡滋！', '#ff85a1');
+
+                const crackEl = document.getElementById(`${pKey}-crack`);
+                if (crackEl) {
+                    const stage = Math.min(3, Math.ceil(((pData.maxHp - pData.hp) / pData.maxHp) * 3));
+                    crackEl.innerHTML = getCrackSVG(stage);
+                    crackEl.classList.add('visible');
+                }
+            } else {
+                // 完全捏爆！
+                if (kind === 'gold') {
+                    audioEngine.playGoldBurst();
+                    pData.score += 10;
+                    spawnSugarBurst(fx, fy, typeObj.colors, 36, true);
+                    showFloatingText(fx, fy - 25, '👑 黃金爆擊 +10！', '#f59e0b');
+                } else {
+                    audioEngine.playCrunch(1.25, true);
+                    const pts = pData.maxHp > 1 ? 3 : 1;
+                    pData.score += pts;
+                    spawnSugarBurst(fx, fy, typeObj.colors, 20, false);
+                    showFloatingText(fx, fy - 20, `卡滋爆開！+${pts}`, playerNum === 1 ? '#ff476e' : '#0284c7');
+                }
+
+                document.getElementById(`${pKey}-score`).textContent = pData.score;
+                if (mp?.state?.mode === 'online') {
+                    mp.patchRoom(playerNum === 1 ? { 'battle.p1Score': pData.score } : { 'battle.p2Score': pData.score });
+                }
+                spawnBattleTarget(playerNum);
+            }
+        }
+
+        function handleBattleZoneTap(playerNum, event) {
+            // 避免重複觸發
+            if (event.button && event.button !== 0) return;
+            triggerBattleSquish(playerNum, event.clientX, event.clientY);
+        }
+
+        /**
+         * =================================================================
+         * 6. 模式二：雙人輪流「芥末輪盤」派對模式邏輯
+         * =================================================================
+         */
+        const rouletteState = {
+            bombCount: 1,
+            turn: 1, // 1 or 2
+            safeOpened: 0,
+            items: [], // { isBomb: boolean, opened: boolean }
+            gameOver: false
+        };
+
+        function setRouletteBombs(count) {
+            rouletteState.bombCount = count;
+            document.getElementById('bomb-cnt-1').classList.toggle('active', count === 1);
+            document.getElementById('bomb-cnt-2').classList.toggle('active', count === 2);
+            initRoulette();
+        }
+
+        function initRoulette() {
+            rouletteState.turn = 1;
+            rouletteState.safeOpened = 0;
+            rouletteState.gameOver = false;
+
+            const total = 12;
+            const arr = Array.from({ length: total }, (_, idx) => ({
+                isBomb: idx < rouletteState.bombCount,
+                opened: false
+            }));
+
+            // 洗牌演算法 (Fisher-Yates)
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            rouletteState.items = arr;
+
+            document.getElementById('roulette-result').classList.add('hidden');
+            updateRouletteHeader();
+            renderRouletteGrid();
+
+            if (window.Multiplayer?.state?.mode === 'online') {
+                window.Multiplayer.patchRoom({
+                    'roulette.bombCount': rouletteState.bombCount,
+                    'roulette.turn': 1,
+                    'roulette.safeOpened': 0,
+                    'roulette.gameOver': false,
+                    'roulette.loser': null,
+                    'roulette.itemsJson': JSON.stringify(rouletteState.items)
+                });
+            }
+        }
+
+        function updateRouletteHeader() {
+            const badge = document.getElementById('roulette-turn-badge');
+            if (rouletteState.turn === 1) {
+                badge.textContent = '🌸 輪到 1P 粉紅隊 挑選！';
+                badge.className = 'px-4 py-1.5 rounded-full font-black text-white bg-pink-500 text-sm sm:text-lg shadow-sm transition-colors';
+            } else {
+                badge.textContent = '💎 輪到 2P 藍天隊 挑選！';
+                badge.className = 'px-4 py-1.5 rounded-full font-black text-white bg-sky-500 text-sm sm:text-lg shadow-sm transition-colors';
+            }
+            const maxSafe = 12 - rouletteState.bombCount;
+            document.getElementById('roulette-safe-count').textContent = `${rouletteState.safeOpened} / ${maxSafe}`;
+        }
+
+        function renderRouletteGrid() {
+            const grid = document.getElementById('roulette-grid');
+            const strawberry = SQUISHY_TYPES[0]; // 統一使用草莓糖葫蘆外觀，增加神秘感
+
+            grid.innerHTML = rouletteState.items.map((item, idx) => {
+                if (item.opened) {
+                    if (item.isBomb) {
+                        return `
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-emerald-200 border-4 border-emerald-500 flex flex-col items-center justify-center shadow-inner">
+                                <span class="text-3xl sm:text-4xl">🤢</span>
+                                <span class="text-[10px] font-black text-emerald-800">超辣芥末！</span>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-pink-100/70 border-2 border-dashed border-pink-300 flex flex-col items-center justify-center opacity-70">
+                                <span class="text-2xl">✨</span>
+                                <span class="text-[11px] font-bold text-pink-500">安全過關</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <button onclick="pickRouletteItem(${idx}, event)" class="squishy-wrapper w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/90 border-3 border-pink-200 shadow-md hover:scale-105 active:scale-95 flex items-center justify-center transition-transform">
+                        ${strawberry.renderSVG(76)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function pickRouletteItem(idx, event) {
+            if (rouletteState.gameOver) return;
+            const mp = window.Multiplayer;
+            if (mp?.state?.mode === 'online') {
+                const myTurn = mp.state.role === 'p1' ? 1 : 2;
+                if (rouletteState.turn !== myTurn) {
+                    showToast('⏳ 還沒輪到你喔，請等對方捏一顆！');
+                    return;
+                }
+            }
+            const item = rouletteState.items[idx];
+            if (item.opened) return;
+
+            triggerHaptic(30);
+            item.opened = true;
+            const fx = event.clientX || window.innerWidth / 2;
+            const fy = event.clientY || window.innerHeight / 2;
+
+            if (item.isBomb) {
+                // 踩中芥末炸彈！
+                rouletteState.gameOver = true;
+                audioEngine.playBomb();
+                triggerHaptic(120);
+                spawnSugarBurst(fx, fy, ['#38b000', '#70e000', '#ccff33', '#004b23'], 35, true);
+                showFloatingText(fx, fy - 20, '💥 噴出芥末煙霧！', '#2b9348');
+
+                document.body.classList.add('shake-effect');
+                setTimeout(() => document.body.classList.remove('shake-effect'), 450);
+
+                renderRouletteGrid();
+
+                const loserNum = rouletteState.turn;
+                const loser = loserNum === 1 ? '1P 粉紅隊' : '2P 藍天隊';
+                const winner = loserNum === 1 ? '2P 藍天隊' : '1P 粉紅隊';
+
+                if (mp?.state?.mode === 'online') {
+                    mp.patchRoom({
+                        'roulette.itemsJson': JSON.stringify(rouletteState.items),
+                        'roulette.gameOver': true,
+                        'roulette.loser': loserNum
+                    });
+                }
+
+                setTimeout(() => {
+                    document.getElementById('roulette-result-emoji').textContent = '🤢💚💥';
+                    document.getElementById('roulette-result-title').textContent = `${loser} 捏爆了超辣芥末！`;
+                    document.getElementById('roulette-result-desc').textContent = `恭喜 ${winner} 獲勝！${loser} 請接受真心話大冒險懲罰吧！`;
+                    document.getElementById('roulette-result').classList.remove('hidden');
+                }, 650);
+            } else {
+                // 安全過關！
+                audioEngine.playCrunch(1.1 + rouletteState.safeOpened * 0.04, true);
+                spawnSugarBurst(fx, fy, ['#ff4d6d', '#ffb3c1', '#ffffff', '#ffe066'], 20, false);
+                showFloatingText(fx, fy - 20, '卡滋！好甜～', '#ff476e');
+
+                rouletteState.safeOpened += 1;
+                const maxSafe = 12 - rouletteState.bombCount;
+
+                if (rouletteState.safeOpened >= maxSafe) {
+                    // 全部安全過關
+                    rouletteState.gameOver = true;
+                    audioEngine.playGoldBurst();
+                    renderRouletteGrid();
+                    if (mp?.state?.mode === 'online') {
+                        mp.patchRoom({
+                            'roulette.itemsJson': JSON.stringify(rouletteState.items),
+                            'roulette.safeOpened': rouletteState.safeOpened,
+                            'roulette.gameOver': true,
+                            'roulette.loser': null
+                        });
+                    }
+                    setTimeout(() => {
+                        document.getElementById('roulette-result-emoji').textContent = '🎉🍓👑';
+                        document.getElementById('roulette-result-title').textContent = '奇蹟！所有安全糖葫蘆都被吃光了！';
+                        document.getElementById('roulette-result-desc').textContent = '雙方運氣都超強，平手收場！';
+                        document.getElementById('roulette-result').classList.remove('hidden');
+                    }, 500);
+                } else {
+                    // 換下一位玩家
+                    rouletteState.turn = rouletteState.turn === 1 ? 2 : 1;
+                    updateRouletteHeader();
+                    renderRouletteGrid();
+                    if (mp?.state?.mode === 'online') {
+                        mp.patchRoom({
+                            'roulette.itemsJson': JSON.stringify(rouletteState.items),
+                            'roulette.safeOpened': rouletteState.safeOpened,
+                            'roulette.turn': rouletteState.turn
+                        });
+                    }
+                }
+            }
+        }
+
+        /**
+         * =================================================================
+         * 7. 模式三：自由雙人合奏 ASMR 紓壓模式邏輯
+         * =================================================================
+         */
+        let currentAsmrTypeIdx = 0;
+        let asmrCount = 0;
+        // 6 個展示位各自擁有獨立的裂紋階段 (0~3)
+        let asmrCracks = [0, 0, 0, 0, 0, 0];
+
+        function initAsmr(fromRemote = false) {
+            // 生成口味選擇按鈕
+            const selector = document.getElementById('asmr-selector');
+            selector.innerHTML = SQUISHY_TYPES.map((t, idx) => `
+                <button onclick="selectAsmrType(${idx})" class="kawaii-btn ${idx === currentAsmrTypeIdx ? 'active' : ''} px-3 py-1.5 text-xs whitespace-nowrap flex items-center gap-1">
+                    <span>${t.emoji}</span>
+                    <span>${t.name}</span>
+                </button>
+            `).join('');
+
+            renderAsmrStage();
+        }
+
+        function selectAsmrType(idx) {
+            audioEngine.playCrunch(1.15, false);
+            currentAsmrTypeIdx = idx;
+            asmrCracks = [0, 0, 0, 0, 0, 0];
+            initAsmr();
+            if (window.Multiplayer?.state?.mode === 'online') {
+                window.Multiplayer.patchRoom({
+                    'asmr.typeIdx': idx,
+                    'asmr.cracksJson': JSON.stringify(asmrCracks)
+                });
+            }
+        }
+
+        function repairAllAsmr() {
+            audioEngine.playGoldBurst();
+            asmrCracks = [0, 0, 0, 0, 0, 0];
+            renderAsmrStage();
+            showFloatingText(window.innerWidth / 2, window.innerHeight / 2, '✨ 全部重新裹上脆皮糖衣！', '#f59e0b');
+            if (window.Multiplayer?.state?.mode === 'online') {
+                window.Multiplayer.patchRoom({
+                    'asmr.cracksJson': JSON.stringify(asmrCracks),
+                    'asmr.lastActionId': Date.now()
+                });
+            }
+        }
+
+        function renderAsmrStage() {
+            const stage = document.getElementById('asmr-stage');
+            const typeObj = SQUISHY_TYPES[currentAsmrTypeIdx];
+            const keyHints = ['A', 'S', 'D', 'J', 'K', 'L'];
+
+            stage.innerHTML = asmrCracks.map((crackStage, idx) => `
+                <div class="flex flex-col items-center">
+                    <div id="asmr-item-${idx}" onpointerdown="squishAsmrItem(${idx}, event)" class="squishy-wrapper p-2 relative">
+                        ${typeObj.renderSVG(125)}
+                        <div id="asmr-crack-${idx}" class="crack-overlay ${crackStage > 0 ? 'visible' : ''}">
+                            ${getCrackSVG(crackStage)}
+                        </div>
+                    </div>
+                    <span class="key-cap mt-1 text-xs">${keyHints[idx]}</span>
+                </div>
+            `).join('');
+        }
+
+        function squishAsmrItem(idx, event) {
+            const el = document.getElementById(`asmr-item-${idx}`);
+            if (!el) return;
+
+            triggerHaptic(15);
+            const rect = el.getBoundingClientRect();
+            const fx = event?.clientX ?? (rect.left + rect.width / 2);
+            const fy = event?.clientY ?? (rect.top + rect.height / 2);
+
+            // Q 彈形變動畫
+            el.classList.remove('squish-animate');
+            void el.offsetWidth;
+            el.classList.add('squish-animate');
+
+            asmrCount += 1;
+            document.getElementById('asmr-counter').textContent = asmrCount;
+
+            const typeObj = SQUISHY_TYPES[currentAsmrTypeIdx];
+            asmrCracks[idx] += 1;
+
+            if (asmrCracks[idx] <= 3) {
+                // 糖衣逐步龜裂，音高隨裂紋增加而變化
+                audioEngine.playCrunch(0.95 + idx * 0.08 + asmrCracks[idx] * 0.05, asmrCracks[idx] === 3);
+                spawnSugarBurst(fx, fy, typeObj.colors, asmrCracks[idx] === 3 ? 24 : 12, asmrCracks[idx] === 3);
+
+                const phrases = ['卡滋！', '脆脆！', '咔啦！', '碎裂啦！✨'];
+                showFloatingText(fx, fy - 15, phrases[asmrCracks[idx]], '#ff476e');
+
+                const crackOverlay = document.getElementById(`asmr-crack-${idx}`);
+                if (crackOverlay) {
+                    crackOverlay.innerHTML = getCrackSVG(asmrCracks[idx]);
+                    crackOverlay.classList.add('visible');
+                }
+            } else {
+                // 已經完全碎裂後繼續捏：發出超軟Q果凍回彈音，並自動重新裹上新糖衣
+                audioEngine.playCrunch(1.3, false);
+                asmrCracks[idx] = 0;
+                const crackOverlay = document.getElementById(`asmr-crack-${idx}`);
+                if (crackOverlay) {
+                    crackOverlay.innerHTML = '';
+                    crackOverlay.classList.remove('visible');
+                }
+                spawnSugarBurst(fx, fy, ['#ffffff', '#ffe066'], 14, false);
+                showFloatingText(fx, fy - 15, '✨ 新糖衣裹好囉！', '#10b981');
+            }
+
+            const mp = window.Multiplayer;
+            if (mp?.state?.mode === 'online') {
+                const actionId = Date.now();
+                lastAsmrActionSynced = actionId;
+                mp.patchRoom({
+                    'asmr.cracksJson': JSON.stringify(asmrCracks),
+                    'asmr.totalCount': asmrCount,
+                    'asmr.lastActionId': actionId,
+                    'asmr.lastIndex': idx,
+                    'asmr.lastBy': mp.state.role
+                });
+            }
+        }
+
+        /**
+         * =================================================================
+         * 8. 雙人鍵盤快捷鍵支援 (1P: A/S/D, 2P: J/K/L)
+         * =================================================================
+         */
+        const p1Keys = ['a', 's', 'd'];
+        const p2Keys = ['j', 'k', 'l'];
+
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return; // 防止長按連發，鼓勵真實點擊節奏
+            const key = e.key.toLowerCase();
+
+            // 視覺按鍵回饋
+            const keyCap = document.getElementById(`key-${key}`);
+            if (keyCap) keyCap.classList.add('pressed');
+
+            if (currentMode === 'battle') {
+                if (p1Keys.includes(key)) {
+                    triggerBattleSquish(1, null, null);
+                } else if (p2Keys.includes(key)) {
+                    triggerBattleSquish(2, null, null);
+                }
+            } else if (currentMode === 'asmr') {
+                const allKeys = [...p1Keys, ...p2Keys];
+                const idx = allKeys.indexOf(key);
+                if (idx !== -1) {
+                    squishAsmrItem(idx, null);
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            const keyCap = document.getElementById(`key-${key}`);
+            if (keyCap) keyCap.classList.remove('pressed');
+        });
+
+        // 頁面載入完成初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            resetBattleUI();
+            applyIncomingShareLink();
+        });
+    </script>
+</body>
+</html>
